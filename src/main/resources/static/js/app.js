@@ -27,6 +27,11 @@ function fmtDate(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
+function fmtTime(time) {
+  const [hours, minutes] = String(time).split(':').map(Number);
+  const hour12 = hours % 12 || 12;
+  return `${String(hour12).padStart(2, '0')}:${String(minutes).padStart(2, '0')} ${hours < 12 ? 'AM' : 'PM'} IST`;
+}
 function debounce(fn, ms = 250) {
   let t;
   return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
@@ -160,9 +165,9 @@ async function loadDashboard() {
   $('#todayList').innerHTML = today.length
     ? today.map(r => `
       <div class="list-item">
-        <div class="list-time">${esc(r.startTime)}</div>
+        <div class="list-time">${esc(fmtTime(r.startTime))}</div>
         <div class="list-main"><strong>${esc(r.customer.name)}</strong>
-          <span>Table ${esc(r.diningTable.tableNumber)} · ${r.guests} guests · until ${esc(r.endTime)}</span></div>
+          <span>Table ${esc(r.diningTable.tableNumber)} · ${r.guests} guests · until ${esc(fmtTime(r.endTime))}</span></div>
         ${badge(r.status)}
       </div>`).join('')
     : '<div class="empty">No reservations for today.</div>';
@@ -317,7 +322,7 @@ function renderReservations() {
       <td><strong>${esc(r.customer.name)}</strong><div class="sub">${esc(r.customer.phone)}</div></td>
       <td>${esc(r.diningTable.tableNumber)}<div class="sub">${esc(r.diningTable.location)}</div></td>
       <td>${fmtDate(r.reservationDate)}</td>
-      <td>${esc(r.startTime)} – ${esc(r.endTime)}</td>
+      <td>${esc(fmtTime(r.startTime))} – ${esc(fmtTime(r.endTime))}</td>
       <td>${r.guests}</td>
       <td>
         <select class="status-select" onchange="changeStatus(${r.id}, this.value)" title="Change status">
@@ -347,8 +352,8 @@ async function reservationForm(r = null) {
       <select name="customerId">${customers.map(c =>
         `<option value="${c.id}" ${r?.customer.id === c.id ? 'selected' : ''}>${esc(c.name)} · ${esc(c.phone)}</option>`).join('')}</select></div>
     <div class="field"><label>Date *</label><input name="reservationDate" type="date" min="${r ? '' : todayISO()}" value="${date}" required></div>
-    <div class="field"><label>Start time *</label><input name="startTime" type="time" min="10:00" max="22:00" step="900" value="${r?.startTime ?? '19:00'}" required>
-      <span class="hint">Open 10:00 – last seating 22:00</span></div>
+    <div class="field"><label>Start time (IST) *</label><input name="startTime" type="time" lang="en-IN" min="10:00" max="22:00" step="900" value="${r?.startTime ?? '19:00'}" required>
+      <span class="hint">India Standard Time. Open 10:00 AM – last seating 10:00 PM.</span></div>
     <div class="field"><label>Duration *</label>
       <select name="durationMinutes">${DURATIONS.map(d =>
         `<option value="${d}" ${d === (r?.durationMinutes ?? 90) ? 'selected' : ''}>${d} min</option>`).join('')}</select></div>
@@ -438,7 +443,7 @@ window.changeStatus = async (id, status) => {
 window.deleteReservation = id => {
   const r = reservationsCache.find(x => x.id === id);
   confirmDialog('Delete reservation',
-    `Delete reservation #${id} for <strong>${esc(r.customer.name)}</strong> on ${fmtDate(r.reservationDate)} at ${esc(r.startTime)}?`,
+    `Delete reservation #${id} for <strong>${esc(r.customer.name)}</strong> on ${fmtDate(r.reservationDate)} at ${esc(fmtTime(r.startTime))}?`,
     async () => { await api('/reservations/' + id, { method: 'DELETE' }); toast('Reservation deleted'); loadReservations(); });
 };
 

@@ -14,8 +14,9 @@ Full-stack CRUD project.
 * **Reservations** – create / view / edit / delete, filter by date & status, quick status change
   (Pending → Confirmed → Seated → Completed / Cancelled)
 * **Smart booking rules** – no double booking (time-overlap check), guests must fit the table,
-  no past dates, opening hours 10:00–22:00 last seating, out-of-service tables blocked.
+  no past dates, opening hours 10:00 AM–10:00 PM IST, out-of-service tables blocked.
   The booking form only lists tables that are actually free for the chosen slot.
+* Booking times are shown in Indian Standard Time (IST) using a 12-hour AM/PM format.
 * **Dashboard** – today's bookings, upcoming bookings, status chart
 * Safe deletes – a table / customer that has reservations cannot be deleted (clear message shown)
 
@@ -102,6 +103,7 @@ Sample reservation body:
   "status": "CONFIRMED", "specialRequest": "Birthday cake"
 }
 ```
+API time values use 24-hour `HH:mm`; `19:00` means 7:00 PM IST.
 
 ## Troubleshooting
 * **Access denied for user 'root'** – check the `DB_USERNAME` and `DB_PASSWORD` environment variables.
