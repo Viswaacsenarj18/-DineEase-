@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DineEase – Restaurant Reservation Management</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN PAGE ============ -->
+<section class="login-page" id="loginPage">
+  <div class="login-card">
+
+    <div class="login-brand">
+      <span class="brand-mark">D</span>
+      <div>
+        <h1>DineEase</h1>
+        <p>Restaurant Reservation Manager</p>
+      </div>
+    </div>
+
+    <div class="login-heading">
+      <h2>Welcome back!</h2>
+      <p>Sign in to manage your restaurant reservations.</p>
+    </div>
+
+    <form id="loginForm">
+      <div class="login-field">
+        <label for="loginUsername">Username</label>
+        <input
+          type="text"
+          id="loginUsername"
+          placeholder="admin"
+          autocomplete="username"
+          required
+        >
+      </div>
+
+      <div class="login-field">
+        <label for="loginPassword">Password</label>
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+          <button type="button" id="togglePassword" class="password-toggle">
+            Show
+          </button>
+        </div>
+      </div>
+
+      <div class="login-options">
+        <label class="remember-label">
+          <input type="checkbox" id="rememberMe">
+          Remember me
+        </label>
+        <a href="#" id="forgotPassword">Forgot password?</a>
+      </div>
+
+      <p class="login-error" id="loginError" hidden></p>
+
+      <button type="submit" class="login-submit">
+        Sign In
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <p>© 2026 DineEase. All rights reserved.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ MAIN APPLICATION ============ -->
+<div class="layout" id="appLayout" hidden>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+      <span class="brand-mark">D</span>
+      <div>
+        <div class="brand-name">DineEase</div>
+        <div class="brand-sub">Reservation Manager</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+      <button class="nav-btn" data-view="reservations">Reservations</button>
+      <button class="nav-btn" data-view="tables">Tables</button>
+      <button class="nav-btn" data-view="customers">Customers</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <span class="dot" id="apiDot"></span>
+      <span id="apiStatus">Connecting…</span>
+    </div>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+      <h1 id="pageTitle">Dashboard</h1>
+
+      <div class="topbar-right">
+        <div class="today" id="todayLabel"></div>
+        <div class="user-info">
+          <span class="user-avatar">A</span>
+          <span class="user-name">Admin</span>
+        </div>
+        <button class="btn logout-btn" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="stats" id="statCards"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Today's reservations</h2>
+          </div>
+          <div id="todayList" class="list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Reservations by status</h2>
+          </div>
+          <div id="statusBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESERVATIONS -->
+    <section class="view" id="view-reservations">
+      <div class="toolbar">
+        <input type="date" id="resDate" title="Filter by date">
+
+        <select id="resStatus">
+          <option value="">All statuses</option>
+          <option>PENDING</option>
+          <option>CONFIRMED</option>
+          <option>SEATED</option>
+          <option>COMPLETED</option>
+          <option>CANCELLED</option>
+        </select>
+
+        <input type="search" id="resSearch"
+               placeholder="Search customer / table…">
+
+        <button class="btn ghost" id="resClear">Clear</button>
+        <span class="spacer"></span>
+        <button class="btn primary" id="resAdd">+ New reservation</button>
+      </div>
+
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Customer</th>
+              <th>Table</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Guests</th>
+              <th>Status</th>
+              <th class="right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="resBody"></tbody>
+        </table>
+
+        <div class="empty" id="resEmpty" hidden>
+          No reservations found.
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLES -->
+    <section class="view" id="view-tables">
+      <div class="toolbar">
+        <input type="search" id="tblSearch"
+               placeholder="Search table / location…">
+        <span class="spacer"></span>
+        <button class="btn primary" id="tblAdd">+ Add table</button>
+      </div>
+
+      <div class="cards" id="tblGrid"></div>
+      <div class="empty" id="tblEmpty" hidden>No tables found.</div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section class="view" id="view-customers">
+      <div class="toolbar">
+        <input type="search" id="cusSearch"
+               placeholder="Search name / email / phone…">
+        <span class="spacer"></span>
+        <button class="btn primary" id="cusAdd">+ Add customer</button>
+      </div>
+
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Notes</th>
+              <th class="right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="cusBody"></tbody>
+        </table>
+
+        <div class="empty" id="cusEmpty" hidden>
+          No customers found.
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true"
+       aria-labelledby="modalTitle">
+
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <button class="icon-btn" id="modalClose" aria-label="Close">✕</button>
+    </div>
+
+    <form id="modalForm" novalidate>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="form-error" id="formError" hidden></div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" id="modalCancel">
+          Cancel
+        </button>
+        <button type="submit" class="btn primary" id="modalSubmit">
+          Save
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" hidden></div>
+
+<!-- Existing application logic -->
+<script src="js/app.js"></script>
+
+</body>
+</html>
