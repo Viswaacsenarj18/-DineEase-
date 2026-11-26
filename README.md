@@ -21,18 +21,35 @@ Full-stack CRUD project.
 * Safe deletes – a table / customer that has reservations cannot be deleted (clear message shown)
 
 ## How to run
-1. Install **JDK 17+**, **Maven 3.8+**, **MySQL 8** (make sure MySQL is running).
-2. Set the `DB_USERNAME` and `DB_PASSWORD` environment variables to your MySQL credentials
-   (the username defaults to `root`; the password defaults to empty).
-   The database `dineease_db` and all tables are created automatically on first run.
-   (Optional: you can run `database/schema.sql` manually instead.)
-3. In this folder run:
+1. Install **JDK 17+**, **Maven 3.8+**, and **MySQL 8** (make sure MySQL is running).
+2. Create the database and an application user in MySQL. For example, run these statements
+   while connected as a MySQL administrator, replacing the example password with your own:
+   ```sql
+   CREATE DATABASE IF NOT EXISTS dineease_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE USER IF NOT EXISTS 'dineease_app'@'localhost' IDENTIFIED BY 'choose-a-password';
+   GRANT ALL PRIVILEGES ON dineease_db.* TO 'dineease_app'@'localhost';
+   ```
+   The application user needs access to `dineease_db` and permission to create/alter tables.
+   The app creates and updates tables automatically. Alternatively, run `database/schema.sql`
+   as a MySQL administrator first; it creates the database and tables.
+3. In PowerShell, set the credentials in the same terminal you will use to start the app:
+   ```powershell
+   $env:DB_USERNAME = "dineease_app"
+   $env:DB_PASSWORD = "choose-a-password"
+   ```
+4. In this folder run:
    ```
    mvn spring-boot:run
    ```
-4. Open **http://localhost:8080** – the frontend is served by Spring Boot itself.
+5. Open **http://localhost:8080** – the frontend is served by Spring Boot itself.
 
-Demo data (tables, customers, reservations) is inserted on the first run.
+Do not assume the MySQL `root` account has a blank password. The default configuration uses
+`root` only when `DB_USERNAME` is unset and an empty password only when `DB_PASSWORD` is unset;
+set both variables to match an account that can access the database.
+
+Demo data (tables, customers, reservations) is inserted on the first run when the tables and
+customers are empty. The SQL schema script intentionally creates only the schema, so the app
+can insert the complete demo dataset consistently.
 To disable it set `dineease.seed-demo-data=false`.
 
 The default admin account is also created in the `users` table on the first run,

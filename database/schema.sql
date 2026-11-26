@@ -48,9 +48,3 @@ CREATE TABLE IF NOT EXISTS reservations (
     INDEX idx_res_table_date (table_id, reservation_date)
 );
 
--- ---------- optional sample data ----------
-INSERT INTO dining_tables (table_number, capacity, location) VALUES
- ('T1', 2, 'Indoor'), ('T2', 4, 'Indoor'), ('T3', 4, 'Outdoor'), ('T4', 6, 'Rooftop'), ('T5', 10, 'Private Room');
-INSERT INTO customers (name, email, phone, notes) VALUES
- ('Arun Kumar', 'arun@example.com', '9876543210', 'Prefers window seat'),
- ('Priya Sharma', 'priya@example.com', '9123456780', 'Vegetarian');
