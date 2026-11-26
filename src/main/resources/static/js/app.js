@@ -4,9 +4,9 @@
      /api/dashboard   /api/tables   /api/customers   /api/reservations
    ===================================================================== */
 
-// If the page is served by Spring Boot (port 8080) use relative URLs,
-// otherwise (Live Server / file://) call the backend on localhost:8080.
-const API = location.port === '8080' ? '/api' : 'http://localhost:8080/api';
+// If the page is served by Spring Boot (port 8081) use relative URLs,
+// otherwise (Live Server / file://) call the backend on localhost:8081.
+const API = location.port === '8081' ? '/api' : 'http://localhost:8081/api';
 
 const STATUSES = ['PENDING', 'CONFIRMED', 'SEATED', 'COMPLETED', 'CANCELLED'];
 const LOCATIONS = ['Indoor', 'Outdoor', 'Rooftop', 'Private Room', 'Bar Area'];
@@ -58,7 +58,7 @@ async function api(path, options = {}) {
     });
   } catch (e) {
     setApi(false);
-    throw new Error('Cannot reach the server. Is the Spring Boot app running on port 8080?');
+    throw new Error('Cannot reach the server. Is the Spring Boot app running on port 8081?');
   }
   setApi(true);
   if (res.status === 204) return null;

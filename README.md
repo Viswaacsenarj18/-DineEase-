@@ -6,7 +6,7 @@ Full-stack CRUD project.
 |-----------|-------------------------------------------------------------|
 | Frontend  | HTML, CSS, JavaScript (fetch API) – no framework            |
 | Backend   | Java 17+, Spring Boot 3.3, Spring Data JPA, Bean Validation |
-| Database  | MySQL 8                                                     |
+| Database  | H2 for one-command local startup; MySQL 8 is also supported |
 
 ## Features
 * **Tables** – create / view / edit / delete, capacity, location, in-service status
@@ -21,8 +21,16 @@ Full-stack CRUD project.
 * Safe deletes – a table / customer that has reservations cannot be deleted (clear message shown)
 
 ## How to run
-1. Install **JDK 17+**, **Maven 3.8+**, and **MySQL 8** (make sure MySQL is running).
-2. Create the database and an application user in MySQL. For example, run these statements
+1. Install **JDK 17+** and **Maven 3.8+**.
+2. In this folder run:
+   ```
+   mvn spring-boot:run
+   ```
+3. Open **http://localhost:8081** – the frontend is served by Spring Boot itself.
+
+The default H2 database is in memory, so its data is reset when the application stops.
+To use persistent MySQL instead, install **MySQL 8** and create the database and an
+application user. For example, run these statements
    while connected as a MySQL administrator, replacing the example password with your own:
    ```sql
    CREATE DATABASE IF NOT EXISTS dineease_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -31,21 +39,15 @@ Full-stack CRUD project.
    ```
    The application user needs access to `dineease_db` and permission to create/alter tables.
    The app creates and updates tables automatically. Alternatively, run `database/schema.sql`
-   as a MySQL administrator first; it creates the database and tables.
-3. In PowerShell, set the credentials in the same terminal you will use to start the app:
+   as a MySQL administrator first; it creates the database and tables. In PowerShell, set
+   credentials and start with the MySQL profile:
    ```powershell
    $env:DB_USERNAME = "dineease_app"
    $env:DB_PASSWORD = "choose-a-password"
+   mvn spring-boot:run -Dspring-boot.run.profiles=mysql
    ```
-4. In this folder run:
-   ```
-   mvn spring-boot:run
-   ```
-5. Open **http://localhost:8080** – the frontend is served by Spring Boot itself.
-
-Do not assume the MySQL `root` account has a blank password. The default configuration uses
-`root` only when `DB_USERNAME` is unset and an empty password only when `DB_PASSWORD` is unset;
-set both variables to match an account that can access the database.
+   Do not assume the MySQL `root` account has a blank password. Set both variables to match
+   an account that can access the database.
 
 Demo data (tables, customers, reservations) is inserted on the first run when the tables and
 customers are empty. The SQL schema script intentionally creates only the schema, so the app
@@ -67,7 +69,7 @@ Import as a Maven project (IntelliJ / Eclipse / VS Code) and run `DineEaseApplic
 
 ### Running the frontend separately (optional)
 Open `src/main/resources/static/index.html` with VS Code Live Server. The JS automatically
-calls the backend at `http://localhost:8080/api` (CORS is enabled).
+calls the backend at `http://localhost:8081/api` (CORS is enabled).
 
 ## Project structure
 ```
@@ -125,4 +127,4 @@ API time values use 24-hour `HH:mm`; `19:00` means 7:00 PM IST.
 ## Troubleshooting
 * **Access denied for user 'root'** – check the `DB_USERNAME` and `DB_PASSWORD` environment variables.
 * **Communications link failure** – MySQL service is not running / wrong port.
-* **Port 8080 in use** – change `server.port` in `application.properties`.
+* **Port 8081 in use** – change `server.port` in `application.properties`.
